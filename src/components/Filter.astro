@@ -201,59 +201,73 @@
 </style>
 <script>
   // @ts-nocheck — JavaScript; begin the script with // @ts-check to have astro check read it
-  function buildGallery(wrapperClass) {
-    const wrapper = document.querySelector('.' + wrapperClass); // <- look for wrapper
-    if (!wrapper) return;
+  /* One lightbox, every gallery. */
+  (() => {
+    const lightbox = document.querySelector('.lightbox');
+    if (!lightbox || lightbox.dataset.lightbox === 'ready') return;
+    lightbox.dataset.lightbox = 'ready';
 
-    const figures       = wrapper.querySelectorAll('figure'); // items inside
-    const lightbox        = wrapper.querySelector('.lightbox');
-    const lightboxImg     = wrapper.querySelector('.lightbox-content');
-    const lightboxVideo   = wrapper.querySelector('.lightbox-video');
-    const lightboxYt      = wrapper.querySelector('.lightbox-youtube');
-    const closeBtn        = wrapper.querySelector('.close');
-    const prevBtn         = wrapper.querySelector('.prev');
-    const nextBtn         = wrapper.querySelector('.next');
-    const descriptionEl   = wrapper.querySelector('.lightbox-description');
+    const lightboxImg   = lightbox.querySelector('.lightbox-content');
+    const lightboxVideo = lightbox.querySelector('.lightbox-video');
+    const lightboxYt    = lightbox.querySelector('.lightbox-youtube');
+    const closeBtn      = lightbox.querySelector('.close');
+    const prevBtn       = lightbox.querySelector('.prev');
+    const nextBtn       = lightbox.querySelector('.next');
+    const descriptionEl = lightbox.querySelector('.lightbox-description');
 
+    let figures = [];          // the group currently being viewed
     let currentIndex = 0;
 
-    /* 2. helpers --------------------------------------------------------- */
-    const disableScroll = () => document.body.style.overflow = 'hidden';
-    const enableScroll  = () => document.body.style.overflow = '';
+    const disableScroll = () => (document.body.style.overflow = 'hidden');
+    const enableScroll  = () => (document.body.style.overflow = '');
 
-    const updateDescription = idx => {
-      const raw = figures[idx].querySelector('img').dataset.description || '';
-      descriptionEl.innerHTML = raw.trim().replace(/\\n/g, '<br>');
-      descriptionEl.style.display = raw.trim() ? 'block' : 'none';
+    /* largest srcset candidate, so a full-width view never shows the 480w file */
+    const fullSize = (img) => {
+      if (!img.srcset) return img.currentSrc || img.src;
+      const widest = img.srcset
+        .split(',')
+        .map((s) => s.trim().split(/\s+/))
+        .sort((a, b) => parseFloat(b[1]) - parseFloat(a[1]))[0];
+      return new URL(widest[0], img.baseURI).href;
     };
 
     const stopAllMedia = () => {
       lightboxVideo.pause();
-      lightboxVideo.src = '';
-      lightboxYt.src = '';
+      lightboxVideo.removeAttribute('src');
+      lightboxVideo.load();
+      lightboxYt.removeAttribute('src');
     };
 
-    const openLightbox = idx => {
-      currentIndex = idx;
-      const fig   = figures[currentIndex];
-      const vSrc  = fig.dataset.videolink;
-      const ytSrc = fig.dataset.ytubelink;
+    const updateDescription = (idx) => {
+      const raw = (figures[idx].querySelector('img')?.dataset.description || '').trim();
+      descriptionEl.innerHTML = raw.replace(/\n/g, '<br>');
+      descriptionEl.style.display = raw ? 'block' : 'none';
+    };
 
+    const show = (idx) => {
+      currentIndex = (idx + figures.length) % figures.length;
+
+      const fig   = figures[currentIndex];
+      const img   = fig.querySelector('img');
+      const vSrc  = (fig.dataset.videolink  || '').trim();
+      const ytSrc = (fig.dataset.ytubelink  || '').trim();
+
+      stopAllMedia();
       lightboxImg.style.display   = 'none';
       lightboxVideo.style.display = 'none';
       lightboxYt.style.display    = 'none';
 
-      if (vSrc) {                                    // local video
+      if (vSrc) {                                     // local video
         lightboxVideo.src = vSrc;
         lightboxVideo.autoplay = true;
         lightboxVideo.load();
         lightboxVideo.style.display = 'block';
-      } else if (ytSrc) {                            // YouTube
+      } else if (ytSrc) {                             // YouTube
         lightboxYt.src = ytSrc + (ytSrc.includes('?') ? '&' : '?') + 'autoplay=1';
         lightboxYt.style.display = 'block';
-      } else {                                        // plain image
-        lightboxImg.src = fig.querySelector('img').src;
-        lightboxImg.alt = fig.querySelector('img').alt;
+      } else if (img) {                               // plain image
+        lightboxImg.src = fullSize(img);
+        lightboxImg.alt = img.alt || '';
         lightboxImg.style.display = 'block';
       }
 
@@ -262,56 +276,58 @@
       disableScroll();
     };
 
-    const closeLightbox = () => {
+    const close = () => {
       lightbox.classList.remove('active');
       stopAllMedia();
       enableScroll();
     };
 
-    const move = step => {
-      stopAllMedia();
-      const next = (currentIndex + step + figures.length) % figures.length;
-      openLightbox(next);
+    const openFrom = (img) => {
+      const panel = img.closest('.gallery-panel');
+      if (!panel) return;
+      // the group is whatever is in the panel that was clicked — no ids, no config
+      figures = Array.from(panel.querySelectorAll('figure'));
+      const figure = img.closest('figure');
+      show(figures.indexOf(figure));
     };
 
-    /* 3. events ---------------------------------------------------------- */
-    figures.forEach((fig, idx) => {
-      const img = fig.querySelector('img');
-      ['click', 'keydown'].forEach(evt =>
-        img.addEventListener(evt, e => {
-          if (evt === 'click' || e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            openLightbox(idx);
-          }
-        })
-      );
+    /* events — delegated once, for every gallery that exists now or later */
+    closeBtn.addEventListener('click', close);
+    prevBtn.addEventListener('click', () => show(currentIndex - 1));
+    nextBtn.addEventListener('click', () => show(currentIndex + 1));
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) close();
     });
 
-    closeBtn.addEventListener('click', closeLightbox);
-    prevBtn.addEventListener('click', () => move(-1));
-    nextBtn.addEventListener('click', () => move(1));
-
-    lightbox.addEventListener('click', e => {
-      if (e.target === lightbox) closeLightbox();
+    document.addEventListener('click', (e) => {
+      const img = e.target.closest('.gallery-panel figure img');
+      if (!img) return;
+      e.preventDefault();
+      openFrom(img);
     });
 
-    document.addEventListener('keydown', e => {
-      if (!lightbox.classList.contains('active')) return;
-      if (e.key === 'ArrowLeft') move(-1);
-      if (e.key === 'ArrowRight') move(1);
-      if (e.key === 'Escape') closeLightbox();
+    document.addEventListener('keydown', (e) => {
+      if (lightbox.classList.contains('active')) {
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(currentIndex - 1);
+        else if (e.key === 'ArrowRight') show(currentIndex + 1);
+        else return;
+        e.preventDefault();
+        return;
+      }
+      if (e.key === 'Enter' || e.key === ' ') {
+        const img = e.target.closest?.('.gallery-panel figure img');
+        if (!img) return;
+        e.preventDefault();
+        openFrom(img);
+      }
     });
-  }
 
-  buildGallery('gallery-item-one');
-  buildGallery('gallery-item-two');
-  buildGallery('gallery-item-three');
-  buildGallery('gallery-item-four');
-  buildGallery('gallery-item-five');
-  buildGallery('gallery-item-six');
-  buildGallery('gallery-item-seven');
-  buildGallery('gallery-item-eight');
-  buildGallery('gallery-item-nine');
-  buildGallery('gallery-item-ten');
-  buildGallery('gallery-item-eleven');
+    /* make the thumbnails reachable by keyboard — an <img> is not focusable */
+    document.querySelectorAll('.gallery-panel figure img').forEach((img) => {
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+    });
+  })();
 </script>

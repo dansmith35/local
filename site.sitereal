@@ -659,7 +659,7 @@
           ]
         }
       ],
-      "js": "function buildGallery(wrapperClass) {\n  const wrapper = document.querySelector('.' + wrapperClass); // <- look for wrapper\n  if (!wrapper) return;\n\n  const figures       = wrapper.querySelectorAll('figure'); // items inside\n  const lightbox        = wrapper.querySelector('.lightbox');\n  const lightboxImg     = wrapper.querySelector('.lightbox-content');\n  const lightboxVideo   = wrapper.querySelector('.lightbox-video');\n  const lightboxYt      = wrapper.querySelector('.lightbox-youtube');\n  const closeBtn        = wrapper.querySelector('.close');\n  const prevBtn         = wrapper.querySelector('.prev');\n  const nextBtn         = wrapper.querySelector('.next');\n  const descriptionEl   = wrapper.querySelector('.lightbox-description');\n\n  let currentIndex = 0;\n\n  /* 2. helpers --------------------------------------------------------- */\n  const disableScroll = () => document.body.style.overflow = 'hidden';\n  const enableScroll  = () => document.body.style.overflow = '';\n\n  const updateDescription = idx => {\n    const raw = figures[idx].querySelector('img').dataset.description || '';\n    descriptionEl.innerHTML = raw.trim().replace(/\\\\n/g, '<br>');\n    descriptionEl.style.display = raw.trim() ? 'block' : 'none';\n  };\n\n  const stopAllMedia = () => {\n    lightboxVideo.pause();\n    lightboxVideo.src = '';\n    lightboxYt.src = '';\n  };\n\n  const openLightbox = idx => {\n    currentIndex = idx;\n    const fig   = figures[currentIndex];\n    const vSrc  = fig.dataset.videolink;\n    const ytSrc = fig.dataset.ytubelink;\n\n    lightboxImg.style.display   = 'none';\n    lightboxVideo.style.display = 'none';\n    lightboxYt.style.display    = 'none';\n\n    if (vSrc) {                                    // local video\n      lightboxVideo.src = vSrc;\n      lightboxVideo.autoplay = true;\n      lightboxVideo.load();\n      lightboxVideo.style.display = 'block';\n    } else if (ytSrc) {                            // YouTube\n      lightboxYt.src = ytSrc + (ytSrc.includes('?') ? '&' : '?') + 'autoplay=1';\n      lightboxYt.style.display = 'block';\n    } else {                                        // plain image\n      lightboxImg.src = fig.querySelector('img').src;\n      lightboxImg.alt = fig.querySelector('img').alt;\n      lightboxImg.style.display = 'block';\n    }\n\n    updateDescription(currentIndex);\n    lightbox.classList.add('active');\n    disableScroll();\n  };\n\n  const closeLightbox = () => {\n    lightbox.classList.remove('active');\n    stopAllMedia();\n    enableScroll();\n  };\n\n  const move = step => {\n    stopAllMedia();\n    const next = (currentIndex + step + figures.length) % figures.length;\n    openLightbox(next);\n  };\n\n  /* 3. events ---------------------------------------------------------- */\n  figures.forEach((fig, idx) => {\n    const img = fig.querySelector('img');\n    ['click', 'keydown'].forEach(evt =>\n      img.addEventListener(evt, e => {\n        if (evt === 'click' || e.key === 'Enter' || e.key === ' ') {\n          e.preventDefault();\n          openLightbox(idx);\n        }\n      })\n    );\n  });\n\n  closeBtn.addEventListener('click', closeLightbox);\n  prevBtn.addEventListener('click', () => move(-1));\n  nextBtn.addEventListener('click', () => move(1));\n\n  lightbox.addEventListener('click', e => {\n    if (e.target === lightbox) closeLightbox();\n  });\n\n  document.addEventListener('keydown', e => {\n    if (!lightbox.classList.contains('active')) return;\n    if (e.key === 'ArrowLeft') move(-1);\n    if (e.key === 'ArrowRight') move(1);\n    if (e.key === 'Escape') closeLightbox();\n  });\n}\n\nbuildGallery('gallery-item-one');\nbuildGallery('gallery-item-two');\nbuildGallery('gallery-item-three');\nbuildGallery('gallery-item-four');\nbuildGallery('gallery-item-five');\nbuildGallery('gallery-item-six');\nbuildGallery('gallery-item-seven');\nbuildGallery('gallery-item-eight');\nbuildGallery('gallery-item-nine');\nbuildGallery('gallery-item-ten');\nbuildGallery('gallery-item-eleven');"
+      "js": "/* One lightbox, every gallery. */\n(() => {\n  const lightbox = document.querySelector('.lightbox');\n  if (!lightbox || lightbox.dataset.lightbox === 'ready') return;\n  lightbox.dataset.lightbox = 'ready';\n\n  const lightboxImg   = lightbox.querySelector('.lightbox-content');\n  const lightboxVideo = lightbox.querySelector('.lightbox-video');\n  const lightboxYt    = lightbox.querySelector('.lightbox-youtube');\n  const closeBtn      = lightbox.querySelector('.close');\n  const prevBtn       = lightbox.querySelector('.prev');\n  const nextBtn       = lightbox.querySelector('.next');\n  const descriptionEl = lightbox.querySelector('.lightbox-description');\n\n  let figures = [];          // the group currently being viewed\n  let currentIndex = 0;\n\n  const disableScroll = () => (document.body.style.overflow = 'hidden');\n  const enableScroll  = () => (document.body.style.overflow = '');\n\n  /* largest srcset candidate, so a full-width view never shows the 480w file */\n  const fullSize = (img) => {\n    if (!img.srcset) return img.currentSrc || img.src;\n    const widest = img.srcset\n      .split(',')\n      .map((s) => s.trim().split(/\\s+/))\n      .sort((a, b) => parseFloat(b[1]) - parseFloat(a[1]))[0];\n    return new URL(widest[0], img.baseURI).href;\n  };\n\n  const stopAllMedia = () => {\n    lightboxVideo.pause();\n    lightboxVideo.removeAttribute('src');\n    lightboxVideo.load();\n    lightboxYt.removeAttribute('src');\n  };\n\n  const updateDescription = (idx) => {\n    const raw = (figures[idx].querySelector('img')?.dataset.description || '').trim();\n    descriptionEl.innerHTML = raw.replace(/\\n/g, '<br>');\n    descriptionEl.style.display = raw ? 'block' : 'none';\n  };\n\n  const show = (idx) => {\n    currentIndex = (idx + figures.length) % figures.length;\n\n    const fig   = figures[currentIndex];\n    const img   = fig.querySelector('img');\n    const vSrc  = (fig.dataset.videolink  || '').trim();\n    const ytSrc = (fig.dataset.ytubelink  || '').trim();\n\n    stopAllMedia();\n    lightboxImg.style.display   = 'none';\n    lightboxVideo.style.display = 'none';\n    lightboxYt.style.display    = 'none';\n\n    if (vSrc) {                                     // local video\n      lightboxVideo.src = vSrc;\n      lightboxVideo.autoplay = true;\n      lightboxVideo.load();\n      lightboxVideo.style.display = 'block';\n    } else if (ytSrc) {                             // YouTube\n      lightboxYt.src = ytSrc + (ytSrc.includes('?') ? '&' : '?') + 'autoplay=1';\n      lightboxYt.style.display = 'block';\n    } else if (img) {                               // plain image\n      lightboxImg.src = fullSize(img);\n      lightboxImg.alt = img.alt || '';\n      lightboxImg.style.display = 'block';\n    }\n\n    updateDescription(currentIndex);\n    lightbox.classList.add('active');\n    disableScroll();\n  };\n\n  const close = () => {\n    lightbox.classList.remove('active');\n    stopAllMedia();\n    enableScroll();\n  };\n\n  const openFrom = (img) => {\n    const panel = img.closest('.gallery-panel');\n    if (!panel) return;\n    // the group is whatever is in the panel that was clicked — no ids, no config\n    figures = Array.from(panel.querySelectorAll('figure'));\n    const figure = img.closest('figure');\n    show(figures.indexOf(figure));\n  };\n\n  /* events — delegated once, for every gallery that exists now or later */\n  closeBtn.addEventListener('click', close);\n  prevBtn.addEventListener('click', () => show(currentIndex - 1));\n  nextBtn.addEventListener('click', () => show(currentIndex + 1));\n\n  lightbox.addEventListener('click', (e) => {\n    if (e.target === lightbox) close();\n  });\n\n  document.addEventListener('click', (e) => {\n    const img = e.target.closest('.gallery-panel figure img');\n    if (!img) return;\n    e.preventDefault();\n    openFrom(img);\n  });\n\n  document.addEventListener('keydown', (e) => {\n    if (lightbox.classList.contains('active')) {\n      if (e.key === 'Escape') close();\n      else if (e.key === 'ArrowLeft') show(currentIndex - 1);\n      else if (e.key === 'ArrowRight') show(currentIndex + 1);\n      else return;\n      e.preventDefault();\n      return;\n    }\n    if (e.key === 'Enter' || e.key === ' ') {\n      const img = e.target.closest?.('.gallery-panel figure img');\n      if (!img) return;\n      e.preventDefault();\n      openFrom(img);\n    }\n  });\n\n  /* make the thumbnails reachable by keyboard — an <img> is not focusable */\n  document.querySelectorAll('.gallery-panel figure img').forEach((img) => {\n    img.tabIndex = 0;\n    img.setAttribute('role', 'button');\n  });\n})();\n"
     }
   ],
   "templates": [
@@ -1489,147 +1489,6 @@
                     "api": "srcet43p1w",
                     "apiSlug": "quebec-2026"
                   }
-                },
-                {
-                  "id": "div-mxkguj1w-10292",
-                  "tag": "div",
-                  "attrs": {
-                    "builder-data-element": "div",
-                    "role": "dialog",
-                    "aria-label": "Lightbox"
-                  },
-                  "children": [
-                    {
-                      "id": "div-mxkguj1w-10293",
-                      "tag": "div",
-                      "classes": [
-                        "lightbox-description"
-                      ],
-                      "attrs": {
-                        "builder-data-element": "div",
-                        "id": "lightbox-description",
-                        "aria-live": "polite"
-                      },
-                      "name": "Description"
-                    },
-                    {
-                      "id": "button-mxkguj1w-10294",
-                      "tag": "button",
-                      "classes": [
-                        "close",
-                        "lightbox-close"
-                      ],
-                      "attrs": {
-                        "builder-data-element": "button",
-                        "aria-label": "Close lightbox"
-                      },
-                      "text": "×"
-                    },
-                    {
-                      "id": "div-mxkguj1w-10295",
-                      "tag": "div",
-                      "children": [
-                        {
-                          "id": "img-mxkguj1w-10296",
-                          "tag": "img",
-                          "classes": [
-                            "lightbox-content"
-                          ],
-                          "attrs": {
-                            "builder-data-element": "image",
-                            "src": "",
-                            "alt": "",
-                            "decoding": "async"
-                          }
-                        },
-                        {
-                          "id": "video-mxkguj1w-10297",
-                          "tag": "video",
-                          "classes": [
-                            "lightbox-video"
-                          ],
-                          "attrs": {
-                            "builder-data-element": "video",
-                            "playsinline": "playsinline",
-                            "controls": "controls"
-                          }
-                        },
-                        {
-                          "id": "iframe-mxkguj1w-10298",
-                          "tag": "iframe",
-                          "classes": [
-                            "lightbox-youtube"
-                          ],
-                          "attrs": {
-                            "src": "",
-                            "frameborder": "0",
-                            "allow": "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
-                            "allowfullscreen": "allowfullscreen"
-                          }
-                        }
-                      ],
-                      "attrs": {
-                        "builder-data-element": "div"
-                      },
-                      "classes": [
-                        "lightbox-media-wrapper"
-                      ]
-                    },
-                    {
-                      "id": "button-mxkguj1w-10299",
-                      "tag": "button",
-                      "classes": [
-                        "nav",
-                        "prev"
-                      ],
-                      "attrs": {
-                        "builder-data-element": "button",
-                        "aria-label": "Previous"
-                      },
-                      "children": [
-                        {
-                          "id": "span-mxkguj1w-10300",
-                          "tag": "span",
-                          "classes": [
-                            "sr-only"
-                          ],
-                          "text": "Previous",
-                          "attrs": {
-                            "builder-data-element": "span"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "id": "button-mxkguj1w-10301",
-                      "tag": "button",
-                      "classes": [
-                        "nav",
-                        "next"
-                      ],
-                      "attrs": {
-                        "builder-data-element": "button",
-                        "aria-label": "Next"
-                      },
-                      "children": [
-                        {
-                          "id": "span-mxkguj1w-10302",
-                          "tag": "span",
-                          "classes": [
-                            "sr-only"
-                          ],
-                          "text": "Next",
-                          "attrs": {
-                            "builder-data-element": "span"
-                          }
-                        }
-                      ]
-                    }
-                  ],
-                  "classes": [
-                    "lightbox"
-                  ],
-                  "name": "Lightbox"
                 }
               ],
               "classes": [
@@ -1726,147 +1585,6 @@
                     "api": "srcet43p1w",
                     "apiSlug": "quebec-2026"
                   }
-                },
-                {
-                  "id": "div-mxkgvy5a-10662",
-                  "tag": "div",
-                  "attrs": {
-                    "builder-data-element": "div",
-                    "role": "dialog",
-                    "aria-label": "Lightbox"
-                  },
-                  "children": [
-                    {
-                      "id": "div-mxkgvy5a-10663",
-                      "tag": "div",
-                      "classes": [
-                        "lightbox-description"
-                      ],
-                      "attrs": {
-                        "builder-data-element": "div",
-                        "id": "lightbox-description",
-                        "aria-live": "polite"
-                      },
-                      "name": "Description"
-                    },
-                    {
-                      "id": "button-mxkgvy5a-10664",
-                      "tag": "button",
-                      "classes": [
-                        "close",
-                        "lightbox-close"
-                      ],
-                      "attrs": {
-                        "builder-data-element": "button",
-                        "aria-label": "Close lightbox"
-                      },
-                      "text": "×"
-                    },
-                    {
-                      "id": "div-mxkgvy5a-10665",
-                      "tag": "div",
-                      "children": [
-                        {
-                          "id": "img-mxkgvy5a-10666",
-                          "tag": "img",
-                          "classes": [
-                            "lightbox-content"
-                          ],
-                          "attrs": {
-                            "builder-data-element": "image",
-                            "src": "",
-                            "alt": "",
-                            "decoding": "async"
-                          }
-                        },
-                        {
-                          "id": "video-mxkgvy5a-10667",
-                          "tag": "video",
-                          "classes": [
-                            "lightbox-video"
-                          ],
-                          "attrs": {
-                            "builder-data-element": "video",
-                            "playsinline": "playsinline",
-                            "controls": "controls"
-                          }
-                        },
-                        {
-                          "id": "iframe-mxkgvy5a-10668",
-                          "tag": "iframe",
-                          "classes": [
-                            "lightbox-youtube"
-                          ],
-                          "attrs": {
-                            "src": "",
-                            "frameborder": "0",
-                            "allow": "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
-                            "allowfullscreen": "allowfullscreen"
-                          }
-                        }
-                      ],
-                      "attrs": {
-                        "builder-data-element": "div"
-                      },
-                      "classes": [
-                        "lightbox-media-wrapper"
-                      ]
-                    },
-                    {
-                      "id": "button-mxkgvy5a-10669",
-                      "tag": "button",
-                      "classes": [
-                        "nav",
-                        "prev"
-                      ],
-                      "attrs": {
-                        "builder-data-element": "button",
-                        "aria-label": "Previous"
-                      },
-                      "children": [
-                        {
-                          "id": "span-mxkgvy5a-10670",
-                          "tag": "span",
-                          "classes": [
-                            "sr-only"
-                          ],
-                          "text": "Previous",
-                          "attrs": {
-                            "builder-data-element": "span"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "id": "button-mxkgvy5a-10671",
-                      "tag": "button",
-                      "classes": [
-                        "nav",
-                        "next"
-                      ],
-                      "attrs": {
-                        "builder-data-element": "button",
-                        "aria-label": "Next"
-                      },
-                      "children": [
-                        {
-                          "id": "span-mxkgvy5a-10672",
-                          "tag": "span",
-                          "classes": [
-                            "sr-only"
-                          ],
-                          "text": "Next",
-                          "attrs": {
-                            "builder-data-element": "span"
-                          }
-                        }
-                      ]
-                    }
-                  ],
-                  "classes": [
-                    "lightbox"
-                  ],
-                  "name": "Lightbox"
                 }
               ],
               "classes": [
@@ -1875,6 +1593,147 @@
                 "gallery-panel"
               ],
               "name": "Gallery Benji /w Grid, CSS"
+            },
+            {
+              "id": "div-mxkh2oce-10737",
+              "tag": "div",
+              "attrs": {
+                "builder-data-element": "div",
+                "role": "dialog",
+                "aria-label": "Lightbox"
+              },
+              "children": [
+                {
+                  "id": "div-mxkh2oce-10738",
+                  "tag": "div",
+                  "classes": [
+                    "lightbox-description"
+                  ],
+                  "attrs": {
+                    "builder-data-element": "div",
+                    "id": "lightbox-description",
+                    "aria-live": "polite"
+                  },
+                  "name": "Description"
+                },
+                {
+                  "id": "button-mxkh2oce-10739",
+                  "tag": "button",
+                  "classes": [
+                    "close",
+                    "lightbox-close"
+                  ],
+                  "attrs": {
+                    "builder-data-element": "button",
+                    "aria-label": "Close lightbox"
+                  },
+                  "text": "×"
+                },
+                {
+                  "id": "div-mxkh2oce-10740",
+                  "tag": "div",
+                  "children": [
+                    {
+                      "id": "img-mxkh2oce-10741",
+                      "tag": "img",
+                      "classes": [
+                        "lightbox-content"
+                      ],
+                      "attrs": {
+                        "builder-data-element": "image",
+                        "src": "",
+                        "alt": "",
+                        "decoding": "async"
+                      }
+                    },
+                    {
+                      "id": "video-mxkh2oce-10742",
+                      "tag": "video",
+                      "classes": [
+                        "lightbox-video"
+                      ],
+                      "attrs": {
+                        "builder-data-element": "video",
+                        "playsinline": "playsinline",
+                        "controls": "controls"
+                      }
+                    },
+                    {
+                      "id": "iframe-mxkh2oce-10743",
+                      "tag": "iframe",
+                      "classes": [
+                        "lightbox-youtube"
+                      ],
+                      "attrs": {
+                        "src": "",
+                        "frameborder": "0",
+                        "allow": "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+                        "allowfullscreen": "allowfullscreen"
+                      }
+                    }
+                  ],
+                  "attrs": {
+                    "builder-data-element": "div"
+                  },
+                  "classes": [
+                    "lightbox-media-wrapper"
+                  ]
+                },
+                {
+                  "id": "button-mxkh2oce-10744",
+                  "tag": "button",
+                  "classes": [
+                    "nav",
+                    "prev"
+                  ],
+                  "attrs": {
+                    "builder-data-element": "button",
+                    "aria-label": "Previous"
+                  },
+                  "children": [
+                    {
+                      "id": "span-mxkh2oce-10745",
+                      "tag": "span",
+                      "classes": [
+                        "sr-only"
+                      ],
+                      "text": "Previous",
+                      "attrs": {
+                        "builder-data-element": "span"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "button-mxkh2oce-10746",
+                  "tag": "button",
+                  "classes": [
+                    "nav",
+                    "next"
+                  ],
+                  "attrs": {
+                    "builder-data-element": "button",
+                    "aria-label": "Next"
+                  },
+                  "children": [
+                    {
+                      "id": "span-mxkh2oce-10747",
+                      "tag": "span",
+                      "classes": [
+                        "sr-only"
+                      ],
+                      "text": "Next",
+                      "attrs": {
+                        "builder-data-element": "span"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "classes": [
+                "lightbox"
+              ],
+              "name": "Lightbox"
             }
           ]
         }
@@ -1890,14 +1749,14 @@
   },
   "emitted": {
     "public/scripts/nav.js": "a72c00765ce02ef4",
-    "src/components/Filter.astro": "60ea8d28d842370d",
+    "src/components/Filter.astro": "3e0cbbb276c42e20",
     "src/components/SchemeSwitch.astro": "03f03b46c99640aa",
     "src/components/ScrollToTop.astro": "0dd412fcf2201c7c",
     "src/components/SiterealImage.astro": "5a86e99706fa5e59",
     "src/data/sources/quebec-2026.js": "bee156f057b7b29b",
     "src/layouts/Base.astro": "936a91d42dd74c0d",
     "src/layouts/NotFound.astro": "b5da293840b4c942",
-    "src/pages/index.astro": "ae860e296c2f238e",
+    "src/pages/index.astro": "4db16ad94740f2cb",
     "src/styles/generated/framework.css": "ca06764e5c3c1089",
     "src/styles/generated/global.css": "f6322bcc7fa6a7ae",
     "src/styles/generated/reset.css": "0d701446b73740b0",
