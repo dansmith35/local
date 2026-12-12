@@ -11,7 +11,28 @@
     },
     "folders": {
       "uploads": "src/assets/uploads"
-    }
+    },
+    "hosting": {
+      "actions": {
+        "github": true,
+        "host": true
+      },
+      "how": "upload",
+      "target": "apache",
+      "link": {
+        "host": "ftp",
+        "account": {
+          "id": "dansmith@192.168.2.71",
+          "name": "dansmith@192.168.2.71"
+        },
+        "protocol": "sftp",
+        "server": "192.168.2.71",
+        "user": "dansmith",
+        "folder": "/Users/dansmith/Sites/sitereal.local",
+        "auth": "password"
+      }
+    },
+    "url": "https://sitereal.local/"
   },
   "addons": {},
   "framework": {
@@ -1311,7 +1332,7 @@
     "src/data/sources/quebec-2026.js": "bee156f057b7b29b",
     "src/layouts/Base.astro": "936a91d42dd74c0d",
     "src/layouts/NotFound.astro": "b5da293840b4c942",
-    "src/pages/index.astro": "f8938e4d3e0f67f0",
+    "src/pages/index.astro": "93835cf7f21d9e36",
     "src/styles/generated/framework.css": "ca06764e5c3c1089",
     "src/styles/generated/reset.css": "0d701446b73740b0",
     "src/styles/generated/templates/tpl-mxkew5g7-1.css": "89e2e3c2bb8866c4"
