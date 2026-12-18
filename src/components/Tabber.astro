@@ -4,10 +4,10 @@
   <div builder-data-element="container">
     <div class="obc-tabs ob-sta-05__tabs" builder-data-element="div">
       <div class="obc-tabs__menu ob-sta-05__tabs-head" builder-data-element="div">
-        <button class="obc-tabs__title is-open" builder-data-element="button">Tab 1</button>
-        <button class="obc-tabs__title" builder-data-element="button">Tab 2</button>
-        <button class="obc-tabs__title" builder-data-element="button">Tab 3</button>
-        <button class="obc-tabs__title" builder-data-element="button">Tab 4</button>
+        <button class="obc-tabs__title is-open" builder-data-element="button">Terminology</button>
+        <button class="obc-tabs__title" builder-data-element="button">Basic Line Dancing Steps</button>
+        <button class="obc-tabs__title" builder-data-element="button">Advanced Book 3</button>
+        <button class="obc-tabs__title" builder-data-element="button">Terminology</button>
       </div>
       <div class="obc-tabs__contents" builder-data-element="div">
         <div class="obc-tabs__content is-open" builder-data-element="div">
@@ -55,13 +55,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 32px;
-    @media (width >= 992px) {
-      & {
-        align-items: initial;
-        gap: initial;
-      }
-    }
+    gap: 0;
   }
 
   .obc-tabs__menu {
@@ -70,25 +64,12 @@
     position: relative;
     inset-block-start: initial;
     inset-inline-start: initial;
-    gap: 16px;
+    gap: 5px;
     z-index: 20;
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    @media (width >= 768px) {
-      & {
-        gap: 24px;
-      }
-    }
-    @media (width >= 992px) {
-      & {
-        position: absolute;
-        inset-block-start: 0px;
-        inset-inline-start: 0px;
-        justify-content: initial;
-        flex-wrap: nowrap;
-      }
-    }
+    align-self: start;
     & .obc-tabs__title {
       padding: 8px 20px;
       font-family: Maven Pro;
@@ -97,7 +78,7 @@
       line-height: 24px;
       color: #131344;
       text-transform: uppercase;
-      border-radius: 6px;
+      border-radius: 15px 15px 0 0;
       &:hover {
         color: #6c6cd5;
       }
@@ -112,6 +93,8 @@
   .obc-tabs__contents {
     inline-size: 100%;
     z-index: 10;
+    border: 5px solid red;
+    border-radius: 0 15px 15px 15px;
   }
 
   .ob-sta-05__tabs-contents-wrapper {
@@ -137,22 +120,12 @@
   .ob-sta-05__tab-container {
     background-color: #ffffff;
     border: 1px solid #d6d3da;
-    padding: 32px;
+    padding: 52px;
     position: relative;
     z-index: 20;
+    inline-size: 100%;
     grid-column: 1 / -1;
     grid-row: 1 / span 1;
-    @media (width >= 768px) {
-      & {
-        grid-column: 2 / span 6;
-      }
-    }
-    @media (width >= 992px) {
-      & {
-        grid-column: 1 / span 6;
-        padding: 48px;
-      }
-    }
   }
 </style>
 <script>

@@ -703,7 +703,7 @@
                           "attrs": {
                             "builder-data-element": "button"
                           },
-                          "text": "Tab 1",
+                          "text": "Terminology",
                           "name": "Tab 1"
                         },
                         {
@@ -715,7 +715,7 @@
                           "attrs": {
                             "builder-data-element": "button"
                           },
-                          "text": "Tab 2",
+                          "text": "Basic Line Dancing Steps",
                           "name": "Tab 2"
                         },
                         {
@@ -727,7 +727,7 @@
                           "attrs": {
                             "builder-data-element": "button"
                           },
-                          "text": "Tab 3",
+                          "text": "Advanced Book 3",
                           "name": "Tab 3"
                         },
                         {
@@ -739,7 +739,7 @@
                           "attrs": {
                             "builder-data-element": "button"
                           },
-                          "text": "Tab 4",
+                          "text": "Terminology",
                           "name": "Tab 4"
                         }
                       ],
@@ -978,15 +978,15 @@
             },
             {
               "selector": ".obc-tabs",
-              "css": "inline-size: 100%;\nposition: relative;\ndisplay: flex;\nflex-direction: column;\nalign-items: center;\ngap: 32px;\n@media (width >= 992px) {\n  & {\n    align-items: initial;\n    gap: initial;\n  }\n}"
+              "css": "inline-size: 100%;\nposition: relative;\ndisplay: flex;\nflex-direction: column;\nalign-items: center;\ngap: 0;"
             },
             {
               "selector": ".obc-tabs__menu",
-              "css": "flex-direction: row;\ninline-size: auto;\nposition: relative;\ninset-block-start: initial;\ninset-inline-start: initial;\ngap: 16px;\nz-index: 20;\ndisplay: flex;\njustify-content: center;\nflex-wrap: wrap;\n@media (width >= 768px) {\n  & {\n    gap: 24px;\n  }\n}\n@media (width >= 992px) {\n  & {\n    position: absolute;\n    inset-block-start: 0px;\n    inset-inline-start: 0px;\n    justify-content: initial;\n    flex-wrap: nowrap;\n  }\n}\n& .obc-tabs__title {\n  padding: 8px 20px;\n  font-family: Maven Pro;\n  font-weight: 700;\n  font-size: 16px;\n  line-height: 24px;\n  color: #131344;\n  text-transform: uppercase;\n  border-radius: 6px;\n  &:hover {\n    color: #6c6cd5;\n  }\n  &.is-open {\n    background-color: #131344;\n    color: #efeffb;\n    pointer-events: none;\n  }\n}"
+              "css": "flex-direction: row;\ninline-size: auto;\nposition: relative;\ninset-block-start: initial;\ninset-inline-start: initial;\ngap: 5px;\nz-index: 20;\ndisplay: flex;\njustify-content: center;\nflex-wrap: wrap;\nalign-self: start;\n& .obc-tabs__title {\n  padding: 8px 20px;\n  font-family: Maven Pro;\n  font-weight: 700;\n  font-size: 16px;\n  line-height: 24px;\n  color: #131344;\n  text-transform: uppercase;\n  border-radius: 15px 15px 0 0;\n  &:hover {\n    color: #6c6cd5;\n  }\n  &.is-open {\n    background-color: #131344;\n    color: #efeffb;\n    pointer-events: none;\n  }\n}"
             },
             {
               "selector": ".obc-tabs__contents",
-              "css": "inline-size: 100%;\nz-index: 10;"
+              "css": "inline-size: 100%;\nz-index: 10;\nborder: 5px solid red;\nborder-radius: 0 15px 15px 15px;"
             },
             {
               "selector": ".ob-sta-05__tabs-contents-wrapper",
@@ -994,7 +994,7 @@
             },
             {
               "selector": ".ob-sta-05__tab-container",
-              "css": "background-color: #ffffff;\nborder: 1px solid #d6d3da;\npadding: 32px;\nposition: relative;\nz-index: 20;\ngrid-column: 1 / -1;\ngrid-row: 1 / span 1;\n@media (width >= 768px) {\n  & {\n    grid-column: 2 / span 6;\n  }\n}\n@media (width >= 992px) {\n  & {\n    grid-column: 1 / span 6;\n    padding: 48px;\n  }\n}"
+              "css": "background-color: #ffffff;\nborder: 1px solid #d6d3da;\npadding: 52px;\nposition: relative;\nz-index: 20;\ninline-size: 100%;\ngrid-column: 1 / -1;\ngrid-row: 1 / span 1;"
             }
           ]
         }
@@ -2111,7 +2111,7 @@
     "src/components/SchemeSwitch.astro": "03f03b46c99640aa",
     "src/components/ScrollToTop.astro": "0dd412fcf2201c7c",
     "src/components/SiterealImage.astro": "5a86e99706fa5e59",
-    "src/components/Tabber.astro": "3e5eac5387f58a8d",
+    "src/components/Tabber.astro": "51d5cd7c5b13f8b6",
     "src/data/sources/quebec-2026.js": "bee156f057b7b29b",
     "src/layouts/Base.astro": "936a91d42dd74c0d",
     "src/layouts/NotFound.astro": "b5da293840b4c942",
