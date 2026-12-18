@@ -986,7 +986,7 @@
             },
             {
               "selector": ".obc-tabs__contents",
-              "css": "inline-size: 100%;\nz-index: 10;\nborder: 2px solid red;\nborder-radius: 0 15px 15px 15px;"
+              "css": "inline-size: 100%;\nz-index: 10;\nborder-top: 2px solid #000000;\nborder-right: 2px solid #000000;\nborder-bottom: 2px solid #000000;\nborder-left: 2px solid #000000;\nborder-top-right-radius: 15px;\nborder-bottom-left-radius: 15px;\nborder-bottom-right-radius: 15px;"
             },
             {
               "selector": ".ob-sta-05__tabs-contents-wrapper",
@@ -2111,7 +2111,7 @@
     "src/components/SchemeSwitch.astro": "03f03b46c99640aa",
     "src/components/ScrollToTop.astro": "0dd412fcf2201c7c",
     "src/components/SiterealImage.astro": "5a86e99706fa5e59",
-    "src/components/Tabber.astro": "5ca4eecd68e16388",
+    "src/components/Tabber.astro": "ab966864ca31eeb4",
     "src/data/sources/quebec-2026.js": "bee156f057b7b29b",
     "src/layouts/Base.astro": "936a91d42dd74c0d",
     "src/layouts/NotFound.astro": "b5da293840b4c942",
