@@ -1,0 +1,291 @@
+---
+---
+<section class="ob-sta-05" builder-data-element="section">
+  <div builder-data-element="container">
+    <div class="obc-tabs ob-sta-05__tabs" builder-data-element="div">
+      <div class="obc-tabs__menu ob-sta-05__tabs-head" builder-data-element="div">
+        <button class="obc-tabs__title is-open" builder-data-element="button">Tab 1</button>
+        <button class="obc-tabs__title" builder-data-element="button">Tab 2</button>
+        <button class="obc-tabs__title" builder-data-element="button">Tab 3</button>
+        <button class="obc-tabs__title" builder-data-element="button">Tab 4</button>
+      </div>
+      <div class="obc-tabs__contents" builder-data-element="div">
+        <div class="obc-tabs__content is-open" builder-data-element="div">
+          <article class="ob-sta-05__tabs-contents-wrapper" builder-data-element="div">
+            <div class="ob-sta-05__tab-container" builder-data-element="div">
+              <p builder-data-element="text">This is the content for tab 1</p>
+            </div>
+          </article>
+        </div>
+        <div class="obc-tabs__content" builder-data-element="div">
+          <article class="ob-sta-05__tabs-contents-wrapper" builder-data-element="div">
+            <div class="ob-sta-05__tab-container" builder-data-element="div">
+              <p builder-data-element="text">This is the content for tab 2</p>
+            </div>
+          </article>
+        </div>
+        <div class="obc-tabs__content" builder-data-element="div">
+          <article class="ob-sta-05__tabs-contents-wrapper" builder-data-element="div">
+            <div class="ob-sta-05__tab-container" builder-data-element="div">
+              <p builder-data-element="text">This is the content for tab 3</p>
+            </div>
+          </article>
+        </div>
+        <div class="obc-tabs__content" builder-data-element="div">
+          <article class="ob-sta-05__tabs-contents-wrapper" builder-data-element="div">
+            <div class="ob-sta-05__tab-container" builder-data-element="div">
+              <p builder-data-element="text">This is the content for tab 4</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  /* Tabber 2 */
+  .ob-sta-05 {
+    overflow: hidden;
+    padding-block: 64px;
+  }
+
+  .obc-tabs {
+    inline-size: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    @media (width >= 992px) {
+      & {
+        align-items: initial;
+        gap: initial;
+      }
+    }
+  }
+
+  .obc-tabs__menu {
+    flex-direction: row;
+    inline-size: auto;
+    position: relative;
+    inset-block-start: initial;
+    inset-inline-start: initial;
+    gap: 16px;
+    z-index: 20;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    @media (width >= 768px) {
+      & {
+        gap: 24px;
+      }
+    }
+    @media (width >= 992px) {
+      & {
+        position: absolute;
+        inset-block-start: 0px;
+        inset-inline-start: 0px;
+        justify-content: initial;
+        flex-wrap: nowrap;
+      }
+    }
+    & .obc-tabs__title {
+      padding: 8px 20px;
+      font-family: Maven Pro;
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 24px;
+      color: #131344;
+      text-transform: uppercase;
+      border-radius: 6px;
+      &:hover {
+        color: #6c6cd5;
+      }
+      &.is-open {
+        background-color: #131344;
+        color: #efeffb;
+        pointer-events: none;
+      }
+    }
+  }
+
+  .obc-tabs__contents {
+    inline-size: 100%;
+    z-index: 10;
+  }
+
+  .ob-sta-05__tabs-contents-wrapper {
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(1, minmax(0, 1fr));
+    column-gap: 32px;
+    row-gap: 0rem;
+    align-items: center;
+    @media (width >= 768px) {
+      & {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+      }
+    }
+    @media (width >= 992px) {
+      & {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+    }
+  }
+
+  .ob-sta-05__tab-container {
+    background-color: #ffffff;
+    border: 1px solid #d6d3da;
+    padding: 32px;
+    position: relative;
+    z-index: 20;
+    grid-column: 1 / -1;
+    grid-row: 1 / span 1;
+    @media (width >= 768px) {
+      & {
+        grid-column: 2 / span 6;
+      }
+    }
+    @media (width >= 992px) {
+      & {
+        grid-column: 1 / span 6;
+        padding: 48px;
+      }
+    }
+  }
+</style>
+<script>
+  // @ts-nocheck — JavaScript; begin the script with // @ts-check to have astro check read it
+  (function () {
+
+      // =======================================
+      // Tabs - Reusable Version
+      // =======================================
+
+      const TABS_PREFIX = 'obc-tabs';
+
+      var ready = (callback) => {
+        if (document.readyState != "loading") callback();
+        else document.addEventListener("DOMContentLoaded", callback);
+      }
+
+      ready(() => {
+
+        document.querySelectorAll(`.${TABS_PREFIX}`).forEach((wrapper, wrapperIndex) => {
+
+          const tabs = wrapper.querySelectorAll(`.${TABS_PREFIX}__title`);
+          const panels = wrapper.querySelectorAll(`.${TABS_PREFIX}__content`);
+
+          // índice inicial (desde HTML)
+          let activeIndex = parseInt(wrapper.dataset.openTab) || 0;
+
+          // =====================================
+          // INIT
+          // =====================================
+
+          tabs.forEach((tab, index) => {
+
+            const panel = panels[index];
+            if (!panel) return;
+
+            // generar IDs únicos (override opcional)
+            const tabId = `${TABS_PREFIX}__menu-${wrapperIndex + 1}-${index + 1}`;
+            const panelId = `${TABS_PREFIX}__content-${wrapperIndex + 1}-${index + 1}`;
+
+            wrapper.querySelector(`.${TABS_PREFIX}__menu`)?.setAttribute('role', 'tablist');
+
+            tab.id = tab.id || tabId;
+            panel.id = panel.id || panelId;
+
+            tab.setAttribute('aria-controls', panel.id);
+            panel.setAttribute('aria-labelledby', tab.id);
+
+            tab.setAttribute('role', 'tab');
+            panel.setAttribute('role', 'tabpanel');
+
+            // estado inicial
+            const isActive = index === activeIndex;
+
+            tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            tab.setAttribute('tabindex', isActive ? '0' : '-1');
+
+            tab.classList.toggle('is-open', isActive);
+            panel.classList.toggle('is-open', isActive);
+
+            if (!isActive) panel.setAttribute('hidden', '');
+            else panel.removeAttribute('hidden');
+
+            // =====================================
+            // CLICK
+            // =====================================
+
+            tab.addEventListener('click', () => {
+
+              tabs.forEach((t, i) => {
+
+                const p = panels[i];
+                const selected = t === tab;
+
+                t.setAttribute('aria-selected', selected ? 'true' : 'false');
+                t.setAttribute('tabindex', selected ? '0' : '-1');
+
+                t.classList.toggle('is-open', selected);
+                p?.classList.toggle('is-open', selected);
+
+                if (selected) {
+                  p?.removeAttribute('hidden');
+                } else {
+                  p?.setAttribute('hidden', '');
+                }
+
+              });
+
+            });
+
+            // =====================================
+            // KEYBOARD ACCESSIBILITY
+            // =====================================
+
+            tab.addEventListener('keydown', (e) => {
+
+              const key = e.key;
+
+              let newIndex = null;
+
+              if (key === 'ArrowRight') {
+                newIndex = (index + 1) % tabs.length;
+              }
+
+              if (key === 'ArrowLeft') {
+                newIndex = (index - 1 + tabs.length) % tabs.length;
+              }
+
+              if (key === 'Home') {
+                newIndex = 0;
+              }
+
+              if (key === 'End') {
+                newIndex = tabs.length - 1;
+              }
+
+              if (newIndex !== null) {
+                e.preventDefault();
+                tabs[newIndex].focus();
+              }
+
+              if (key === 'Enter' || key === ' ') {
+                e.preventDefault();
+                tab.click();
+              }
+
+            });
+
+          });
+
+        });
+
+      });
+
+    })();
+</script>
