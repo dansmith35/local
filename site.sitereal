@@ -982,11 +982,11 @@
             },
             {
               "selector": ".obc-tabs__menu",
-              "css": "flex-direction: row;\ninline-size: auto;\nposition: relative;\ninset-block-start: initial;\ninset-inline-start: initial;\ngap: 5px;\nz-index: 20;\ndisplay: flex;\njustify-content: center;\nflex-wrap: wrap;\nalign-self: start;\n& .obc-tabs__title {\n  padding: 8px 20px;\n  font-family: Maven Pro;\n  font-weight: 700;\n  font-size: 16px;\n  line-height: 24px;\n  color: #131344;\n  text-transform: uppercase;\n  border-radius: 15px 15px 0 0;\n  &:hover {\n    color: #6c6cd5;\n  }\n  &.is-open {\n    background-color: #131344;\n    color: #efeffb;\n    pointer-events: none;\n  }\n}"
+              "css": "flex-direction: row;\ninline-size: auto;\nposition: relative;\ninset-block-start: initial;\ninset-inline-start: initial;\ngap: 15px;\nz-index: 20;\ndisplay: flex;\njustify-content: center;\nflex-wrap: wrap;\nalign-self: start;\n& .obc-tabs__title {\n  padding: 8px 20px;\n  font-family: Maven Pro;\n  font-weight: 700;\n  font-size: 16px;\n  line-height: 24px;\n  color: #131344;\n  text-transform: uppercase;\n  border-radius: 15px 15px 0 0;\n  &:hover {\n    color: #6c6cd5;\n  }\n  &.is-open {\n    background-color: #131344;\n    color: #efeffb;\n    pointer-events: none;\n  }\n}"
             },
             {
               "selector": ".obc-tabs__contents",
-              "css": "inline-size: 100%;\nz-index: 10;\nborder: 5px solid red;\nborder-radius: 0 15px 15px 15px;"
+              "css": "inline-size: 100%;\nz-index: 10;\nborder: 2px solid red;\nborder-radius: 0 15px 15px 15px;"
             },
             {
               "selector": ".ob-sta-05__tabs-contents-wrapper",
@@ -2111,7 +2111,7 @@
     "src/components/SchemeSwitch.astro": "03f03b46c99640aa",
     "src/components/ScrollToTop.astro": "0dd412fcf2201c7c",
     "src/components/SiterealImage.astro": "5a86e99706fa5e59",
-    "src/components/Tabber.astro": "51d5cd7c5b13f8b6",
+    "src/components/Tabber.astro": "5ca4eecd68e16388",
     "src/data/sources/quebec-2026.js": "bee156f057b7b29b",
     "src/layouts/Base.astro": "936a91d42dd74c0d",
     "src/layouts/NotFound.astro": "b5da293840b4c942",
